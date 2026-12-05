@@ -3,6 +3,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/icon";
+import { useDialogueIndex } from "../dialogue/use-dialogue-index";
+import { searchVideos } from "../dialogue/search";
+import { DialoguePlayer, moment } from "../dialogue/dialogue-player";
 import { DEMO_OWNER_ID } from "../recording/demo";
 import {
   deleteVideo,
@@ -73,6 +76,8 @@ export function VideoLibrary() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [query, setQuery] = useState("");
+  const [selectedStart, setSelectedStart] = useState<number | null>(null);
+  const dialogue = useDialogueIndex(videos, DEMO_OWNER_ID);
   const dialog = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
   const refresh = useCallback(async () => {
@@ -136,8 +141,19 @@ export function VideoLibrary() {
     setUrl("");
     setConfirmDelete(false);
   }
-  const filtered = videos.filter((video) =>
-    video.title.toLowerCase().includes(query.toLowerCase()),
+  const labels = new Map(
+    dialogue.records.map((r) => [
+      r.videoId,
+      r.status === "failed"
+        ? "Dialogue needs retry"
+        : r.text.trim()
+          ? "Dialogue searchable"
+          : "No speech detected",
+    ]),
+  );
+  const filtered = searchVideos(videos, dialogue.records, query);
+  const selectedTranscript = dialogue.records.find(
+    (record) => record.videoId === selected?.id,
   );
   return (
     <>
@@ -165,12 +181,85 @@ export function VideoLibrary() {
         <label className="search-field">
           <span className="sr-only">Search stories</span>
           <input
-            placeholder="Find a moment…"
+            placeholder="Search titles or spoken words…"
+            maxLength={300}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
       </div>
+      {!loading && videos.length > 0 && (
+        <section
+          className="dialogue-search-status"
+          aria-label="Dialogue search"
+        >
+          <div>
+            <p className="eyebrow">FIND THE WORDS THAT STAYED WITH YOU</p>
+            <p
+              className="dialogue-status-text"
+              role="status"
+              aria-live="polite"
+            >
+              {dialogue.paused
+                ? "Dialogue preparation is paused."
+                : dialogue.status.phase === "preparing"
+                  ? `Preparing dialogue for “${dialogue.status.title}”…`
+                  : dialogue.status.phase === "transcribing"
+                    ? `Listening to “${dialogue.status.title}”…`
+                    : dialogue.status.phase === "waiting"
+                      ? "Checking dialogue. Another library tab may be finishing first…"
+                      : dialogue.status.phase === "unavailable"
+                        ? "Dialogue search is unavailable in this browser right now."
+                        : `${dialogue.ready} of ${videos.length} stories processed${dialogue.failed ? ` · ${dialogue.failed} need another try` : ""}.`}
+            </p>
+            <p className="dialogue-privacy">
+              Keep the library open while your browser transcribes each story.
+              The first use downloads a speech model. Your videos and
+              transcripts stay on this device. Words and timings can be
+              inaccurate.
+            </p>
+            {dialogue.failed > 0 && (
+              <p className="dialogue-privacy">
+                Some dialogue could not be prepared. Check your connection for
+                the initial model download and try again. Your videos are still
+                available.
+              </p>
+            )}
+          </div>
+          <div className="button-row">
+            {dialogue.status.phase !== "unavailable" &&
+              (dialogue.paused ||
+                dialogue.ready + dialogue.failed < videos.length ||
+                dialogue.status.phase !== "idle") && (
+                <button
+                  type="button"
+                  className="quiet-button"
+                  onClick={dialogue.togglePause}
+                >
+                  {dialogue.paused
+                    ? "Resume dialogue preparation"
+                    : "Pause dialogue preparation"}
+                </button>
+              )}
+            {(dialogue.failed > 0 ||
+              dialogue.status.phase === "unavailable") && (
+              <button
+                type="button"
+                className="quiet-button"
+                onClick={dialogue.retryFailed}
+              >
+                Retry dialogue preparation
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+      {query.trim() && videos.length > 0 && (
+        <p className="search-results-caption" role="status">
+          {filtered.length} {filtered.length === 1 ? "story" : "stories"} found
+          in titles and prepared dialogue.
+        </p>
+      )}
       {error && (
         <div role="alert" className="library-error">
           {error}{" "}
@@ -205,7 +294,7 @@ export function VideoLibrary() {
         </div>
       ) : (
         <div className="video-grid">
-          {filtered.map((video, index) => (
+          {filtered.map(({ video, excerpt, start }, index) => (
             <motion.article
               key={video.id}
               className="video-card"
@@ -217,6 +306,7 @@ export function VideoLibrary() {
                 className="video-open"
                 aria-label={`Play ${video.title}`}
                 onClick={() => {
+                  setSelectedStart(start);
                   setSelected(video);
                   setConfirmDelete(false);
                 }}
@@ -234,6 +324,22 @@ export function VideoLibrary() {
                       {video.complete ? "Saved locally" : "Recovered recording"}
                     </span>
                   </p>
+                  {excerpt ? (
+                    <div className="dialogue-excerpt">
+                      <span>
+                        {start !== null
+                          ? `Dialogue match · ${moment(start)}`
+                          : "Dialogue match"}
+                      </span>
+                      <blockquote>“{excerpt}”</blockquote>
+                    </div>
+                  ) : (
+                    !query.trim() && (
+                      <span className="dialogue-card-status">
+                        {labels.get(video.id) ?? "Dialogue pending"}
+                      </span>
+                    )
+                  )}
                 </div>
               </button>
             </motion.article>
@@ -242,7 +348,8 @@ export function VideoLibrary() {
       )}
       {!loading && videos.length > 0 && filtered.length === 0 && (
         <p className="library-loading">
-          No stories match “{query}”. Try a different title.
+          No matches for “{query}”. Try another word or phrase. Only prepared
+          dialogue can be searched. Titles are always available.
         </p>
       )}
       <div className="library-notice">
@@ -276,12 +383,11 @@ export function VideoLibrary() {
             </button>
           </div>
           {url && (
-            <video
-              src={url}
-              controls
-              autoPlay
-              playsInline
-              aria-label="Library video"
+            <DialoguePlayer
+              key={selected?.id}
+              url={url}
+              transcript={selectedTranscript}
+              start={selectedStart}
             />
           )}
           {selected && !selected.complete && (
@@ -291,7 +397,11 @@ export function VideoLibrary() {
             </p>
           )}
           <div className="dialog-actions">
-            <p className="muted">Original video · No automatic captions yet</p>
+            <p className="muted">
+              {selectedTranscript?.status === "ready"
+                ? "Original video · Automatic dialogue available"
+                : "Original video · Dialogue not ready yet"}
+            </p>
             <div className="button-row">
               {url && (
                 <a

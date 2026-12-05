@@ -66,7 +66,10 @@ export async function readVideo(id: string, ownerId: string): Promise<Blob> {
 export async function deleteVideo(id: string, ownerId: string): Promise<void> {
   const db = await openRecordingDatabase();
   try {
-    const transaction = db.transaction(["library", "media"], "readwrite");
+    const transaction = db.transaction(
+      ["library", "media", "transcripts"],
+      "readwrite",
+    );
     const done = transactionDone(transaction);
     const request = transaction.objectStore("library").get(id);
     request.onsuccess = () => {
@@ -77,6 +80,7 @@ export async function deleteVideo(id: string, ownerId: string): Promise<void> {
       }
       transaction.objectStore("library").delete(id);
       transaction.objectStore("media").delete(id);
+      transaction.objectStore("transcripts").delete(id);
     };
     await done;
   } finally {

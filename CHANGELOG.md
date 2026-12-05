@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Local dialogue search — 2026-12-05
+
+- Index saved demo videos on device and search spoken words alongside titles.
+- Show matching excerpts, playback timestamps, captions and a dialogue view.
+- Upgrade IndexedDB to v3, preserve existing recordings and delete derived text with its source.
+- Pin Transformers.js and update Next.js, its ESLint config and Zod.
+
+
 ### Owner repository import — 2026-10-15
 
 - Import the complete application from source commit bdbb3e7 into the root of

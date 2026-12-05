@@ -1,8 +1,8 @@
 # AI memory design
 
-Status: **planned, not implemented**. No transcription, language-model,
-embedding, retrieval, or conversational provider is shipped in Phase 0. These
-rules guide later phases after recording and private retrieval are reliable.
+The local demo implements timestamped transcription and lexical search
+([ADR 0007](adr/0007-local-dialogue-search.md)). Embeddings, generated
+summaries, cloud processing and conversational retrieval remain planned.
 
 ## Source hierarchy
 

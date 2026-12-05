@@ -1489,3 +1489,95 @@ h2 {
 .discard-dialog [role="alert"] {
   color: #f2d4cc;
 }
+
+/* Dialogue search and timestamped matches */
+.dialogue-search-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #151514;
+}
+.dialogue-status-text {
+  margin: 5px 0;
+  color: #eeede7;
+  font-size: 14px;
+}
+.dialogue-privacy,
+.dialogue-caution {
+  color: #aaa99f;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.search-field input {
+  width: min(280px, 100%);
+}
+.search-results-caption {
+  margin: 0 0 16px;
+  color: #aaa99f;
+  font-size: 13px;
+}
+.dialogue-card-status {
+  display: block;
+  color: #b4b2a9;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.dialogue-excerpt {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.dialogue-excerpt > span {
+  color: #f0a9a2;
+  font-size: 11px;
+}
+.dialogue-excerpt blockquote {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d5d3ca;
+  overflow-wrap: anywhere;
+}
+.dialogue-details {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.dialogue-details summary {
+  cursor: pointer;
+  color: #efede6;
+  font-size: 13px;
+  padding: 4px;
+}
+.dialogue-details ol {
+  max-height: 200px;
+  overflow: auto;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+.dialogue-details li + li {
+  border-top: 1px solid var(--line);
+}
+.dialogue-details li button {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dialogue-details time {
+  color: #f0a9a2;
+  font-variant-numeric: tabular-nums;
+}

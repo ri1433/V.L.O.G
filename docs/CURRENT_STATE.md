@@ -1,5 +1,21 @@
 # Current state
 
+## Dialogue search — 2026-12-05
+
+The demo library automatically transcribes existing and new recordings locally.
+[ADR 0007](adr/0007-local-dialogue-search.md) covers the v3 IndexedDB upgrade,
+source-linked search, limits and privacy. No backend variables or SQL changes
+are required. Sections below describe earlier releases.
+
+Lint, type checking, 177 unit/database tests, a production build and 40
+desktop/mobile Chromium tests passed. The browser suite uses a simulated model
+for deterministic retries and timing. In separate Chrome checks of the local
+development and production builds, real Whisper transcribed synthesized speech
+in a MediaRecorder WebM. Searching “blue bakery” opened the matching segment
+at 5.44 seconds. No upload requests were observed. Physical mobile devices,
+other browsers, long recordings and hosted deployment were outside these tests.
+The production dependency audit reported zero vulnerabilities.
+
 ## Demo branch — 2026-10-14
 
 The requested no-onboarding demo is implemented on `demo/local-video-library`.

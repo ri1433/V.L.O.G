@@ -160,7 +160,7 @@ export class DraftStore {
 /** Forward-only upgrade retains every existing v1 draft and chunk. */
 export function openRecordingDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DRAFT_DATABASE, 2);
+    const request = indexedDB.open(DRAFT_DATABASE, 3);
     let blocked = false;
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -174,6 +174,11 @@ export function openRecordingDatabase(): Promise<IDBDatabase> {
           "ownerId",
         );
       if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+      if (!db.objectStoreNames.contains("transcripts"))
+        db.createObjectStore("transcripts", { keyPath: "videoId" }).createIndex(
+          "ownerId",
+          "ownerId",
+        );
     };
     request.onsuccess = () => {
       if (blocked) {

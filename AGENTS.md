@@ -11,6 +11,13 @@ never cloud durability. This demo is an intentional exception to the roadmap's
 upload-before-library order. Read ADR 0006 before changing demo persistence.
 
 
+## Demo dialogue search
+
+Read ADR 0007 before changing browser transcription or retrieval. The demo
+includes on-device speech recognition ahead of cloud upload. Retain v1 and v2
+data during the v3 upgrade. Keep media and transcripts out of network requests
+and logs. Preserve atomic deletion and the source check before saving dialogue.
+
 ## Mission
 
 VLOG means **Virtual Library Overlapping Generations**. Help people preserve
@@ -40,7 +47,7 @@ significant changes.
 
 The public shell runs without backend configuration. Protected behavior must
 fail closed. Account screens, server-only session handling and local browser
-recording/recovery are implemented; remote storage, workers and AI remain future work. See current state for
+recording/recovery are implemented; remote storage and server-side AI remain future work. See current state for
 the distinction between local validation and a hosted release.
 
 | Location | Responsibility |

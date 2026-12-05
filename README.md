@@ -6,7 +6,12 @@ Run `npm ci` and `npm run dev`, then open
 `http://localhost:3000`. Follow the story to **Record a story**, allow camera and
 microphone access, and choose **Start recording**. Stop, review, optionally name
 your story, and choose **Save to library**. A blank title uses the recording prompt. `/library` supports multiple videos,
-playback, title search, downloads, and confirmed deletion across reloads.
+playback, search by title or spoken words, downloads, and confirmed deletion across reloads.
+
+Keep the library open to transcribe existing and newly saved stories on this
+device. First use downloads a public speech model. Search a word or phrase
+and select a dialogue match to play from the indicated time. See
+[dialogue search](docs/adr/0007-local-dialogue-search.md) for limits and privacy.
 
 The black-and-white landing and promise pages use Motion for the scrolling light
 trail and transitions. Reduced-motion preferences are respected. No AI key is
@@ -127,8 +132,7 @@ mobile hardware test.
 
 Next.js App Router, React, strict TypeScript, and Tailwind CSS provide the web
 application. Supabase supplies the PostgreSQL/Auth boundary. SQL migrations and
-typed Supabase access keep the initial data layer small; there is no ORM or AI
-provider dependency. Versions are pinned in the package manifest and lockfile.
+typed Supabase access keep the initial data layer small. Transformers.js runs local speech recognition in a browser worker. Versions are pinned in the package manifest and lockfile.
 
 - [AGENTS.md](AGENTS.md): instructions for every coding agent.
 - [Architecture](docs/ARCHITECTURE.md): implemented boundaries and planned systems.

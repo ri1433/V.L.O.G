@@ -371,7 +371,7 @@ export function RecordingScreen({
           <p className="studio-limit">
             Up to 10 minutes / 100 MB per story.
             <br />
-            Switching away stops recording. Captions aren’t available yet.
+            Switching away stops recording. Live captions aren’t available.
           </p>
         </aside>
       </div>

@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.beforeEach(async ({ context }) => {
+  await context.route("https://huggingface.co/**", (route) => route.abort());
+});
+
 async function record(page: Page, title: string, anotherThought = false) {
   await page.goto("/record");
   await expect(
@@ -219,7 +223,7 @@ test("upgrading a v1 draft keeps its bytes and moves it atomically into the libr
         bytes: await (media.result[0] as Blob).text(),
       };
     }),
-  ).toEqual({ version: 2, drafts: 0, chunks: 0, bytes: "legacy draft bytes" });
+  ).toEqual({ version: 3, drafts: 0, chunks: 0, bytes: "legacy draft bytes" });
 });
 
 test("discard confirmation is visible, cancel preserves the draft and confirm keeps saved videos", async ({
