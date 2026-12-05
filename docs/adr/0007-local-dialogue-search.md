@@ -32,6 +32,15 @@ a job checks that the source and owner still match before writing.
 
 ## Limits
 
+Extraction v2 retains nonempty v1 results. An empty success fails validation,
+so the next visit reprocesses its source. Normalize only the working audio
+buffer, with capped gain. An effectively silent stream and an empty model
+result have distinct retryable failure states. For short clips, retry empty
+recognition without timestamp tokens. Words recovered that way are searchable
+and displayed as plain text. Playback starts at the beginning when there is
+no source timestamp. Amplification can also boost background noise. Always
+check the original recording.
+
 Automatic transcription can miss or invent words. Timing is approximate.
 Search does not infer synonyms or related concepts. Processing requires browser
 codec support, Web Locks, workers, WebAssembly and sufficient memory. Long

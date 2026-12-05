@@ -67,10 +67,21 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       chunk_length_s: 30,
       stride_length_s: 5,
     });
-    self.postMessage({
-      type: "result",
-      output: recognitionOutputSchema.parse(result),
-    });
+    let output = recognitionOutputSchema.parse(result);
+    // Short utterances can yield only timestamp tokens. Try plain decoding
+    // without inventing a timestamp for the recovered words.
+    if (
+      !output.text.trim() &&
+      !output.chunks.some((c) => c.text.trim()) &&
+      audio.length <= 30 * 16000
+    ) {
+      const plain = await transcribe(audio, {
+        task: "transcribe",
+        return_timestamps: false,
+      });
+      output = recognitionOutputSchema.parse({ ...plain, chunks: [] });
+    }
+    self.postMessage({ type: "result", output });
   } catch {
     recognizer = null;
     self.postMessage({ type: "error" });

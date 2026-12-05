@@ -14,6 +14,14 @@ import {
   type LocalVideo,
 } from "./library-store";
 
+const problems = {
+  silent: "No audio signal. Check the microphone before recording again.",
+  unrecognized:
+    "Audio detected, but no words recognized. Listen back or retry.",
+  decode: "This browser couldn’t read the audio. Try playing the original.",
+  recognition: "Transcription failed. Check the model download and retry.",
+  storage: "Couldn’t save the transcript. Check available storage.",
+};
 function duration(seconds: number) {
   return `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60)
     .toString()
@@ -144,11 +152,7 @@ export function VideoLibrary() {
   const labels = new Map(
     dialogue.records.map((r) => [
       r.videoId,
-      r.status === "failed"
-        ? "Dialogue needs retry"
-        : r.text.trim()
-          ? "Dialogue searchable"
-          : "No speech detected",
+      r.status === "failed" ? problems[r.error] : "Dialogue searchable",
     ]),
   );
   const filtered = searchVideos(videos, dialogue.records, query);
@@ -210,7 +214,7 @@ export function VideoLibrary() {
                       ? "Checking dialogue. Another library tab may be finishing first…"
                       : dialogue.status.phase === "unavailable"
                         ? "Dialogue search is unavailable in this browser right now."
-                        : `${dialogue.ready} of ${videos.length} stories processed${dialogue.failed ? ` · ${dialogue.failed} need another try` : ""}.`}
+                        : `${dialogue.ready} of ${videos.length} stories searchable by dialogue${dialogue.failed ? ` · ${dialogue.failed} need another try` : ""}.`}
             </p>
             <p className="dialogue-privacy">
               Keep the library open while your browser transcribes each story.
@@ -220,9 +224,8 @@ export function VideoLibrary() {
             </p>
             {dialogue.failed > 0 && (
               <p className="dialogue-privacy">
-                Some dialogue could not be prepared. Check your connection for
-                the initial model download and try again. Your videos are still
-                available.
+                Some stories can only be found by title. Clear the search to see
+                why on each card, or retry below.
               </p>
             )}
           </div>
@@ -400,7 +403,9 @@ export function VideoLibrary() {
             <p className="muted">
               {selectedTranscript?.status === "ready"
                 ? "Original video · Automatic dialogue available"
-                : "Original video · Dialogue not ready yet"}
+                : selectedTranscript?.status === "failed"
+                  ? problems[selectedTranscript.error]
+                  : "Original video · Dialogue not ready yet"}
             </p>
             <div className="button-row">
               {url && (

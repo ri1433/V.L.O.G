@@ -211,75 +211,6 @@ em {
 .text-action:hover {
   color: #fff;
 }
-.hero .text-action {
-  margin-top: 27px;
-}
-.down-arrow {
-  font-size: 21px;
-}
-.hero-note {
-  margin-top: 84px;
-  display: flex;
-  justify-content: space-between;
-  max-width: 520px;
-  color: #777773;
-  font-size: 8px;
-  letter-spacing: 0.16em;
-}
-.hero-orbit {
-  position: absolute;
-  width: 720px;
-  height: 720px;
-  right: -230px;
-  top: 5%;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 24%);
-}
-.orbit-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid #ffffff23;
-  inset: 12%;
-  transform: rotate(-30deg);
-  box-shadow: inset -10px 0 40px #ffffff04;
-}
-.ring-one {
-  border-right: 2px solid #eee;
-  box-shadow:
-    14px 0 30px -16px #fff,
-    inset -20px 0 50px #ffffff0d;
-  animation: orbit-turn 28s linear infinite;
-}
-.ring-two {
-  inset: 18%;
-  border-left-color: #ffffff4d;
-  transform: rotate(30deg);
-}
-.ring-three {
-  inset: 25%;
-  border-color: #ffffff14;
-}
-.orbit-core {
-  position: absolute;
-  inset: 34%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 80% 30%, #ffffff10, transparent 65%);
-  box-shadow: 60px -50px 120px #ffffff07;
-}
-.orbit-caption {
-  position: absolute;
-  bottom: 13%;
-  left: 32%;
-  font-size: 8px;
-  letter-spacing: 0.22em;
-  color: #777;
-  transform: rotate(-25deg);
-}
-@keyframes orbit-turn {
-  to {
-    transform: rotate(330deg);
-  }
-}
 .section-index {
   display: flex;
   align-items: center;
@@ -320,63 +251,6 @@ h2 {
   font-size: 15px;
   line-height: 1.9;
   max-width: 390px;
-}
-.memory-composition {
-  position: relative;
-  height: 420px;
-}
-.memory-note {
-  position: absolute;
-  width: 280px;
-  height: 325px;
-  padding: 28px;
-  border: 1px solid #ffffff25;
-  border-radius: 3px;
-  background: #151515;
-  box-shadow: 0 20px 80px #000a;
-}
-.memory-note > span {
-  font-size: 7px;
-  letter-spacing: 0.15em;
-}
-.memory-note p {
-  font-family: Georgia, serif;
-  font-size: 30px;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  margin: 40px 0 30px;
-}
-.note-back {
-  left: 0;
-  top: 10px;
-  transform: rotate(-5deg);
-  color: #9b9b96;
-  background: #0e0e0e;
-}
-.note-front {
-  right: 0;
-  bottom: 0;
-  transform: rotate(4deg);
-  background: linear-gradient(130deg, #222, #121212);
-}
-.note-front .note-bottom {
-  position: absolute;
-  bottom: 25px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.waveform {
-  display: flex;
-  align-items: center;
-  height: 50px;
-  gap: 4px;
-  opacity: 0.5;
-}
-.waveform i {
-  width: 2px;
-  background: #ccc;
-  border-radius: 2px;
 }
 .promise-section {
   padding-top: 40px;
@@ -1016,23 +890,8 @@ h2 {
   font-size: 13px;
 }
 @media (max-width: 1000px) {
-  .hero-orbit {
-    right: -370px;
-    opacity: 0.7;
-  }
   .story-split {
     gap: 35px;
-  }
-  .memory-note {
-    width: 230px;
-    height: 290px;
-    padding: 22px;
-  }
-  .memory-note p {
-    font-size: 26px;
-  }
-  .memory-composition {
-    height: 370px;
   }
   .promise-card {
     padding: 28px 22px;
@@ -1101,18 +960,6 @@ h2 {
   .desktop-break {
     display: none;
   }
-  .hero-orbit {
-    width: 580px;
-    height: 580px;
-    top: 28%;
-    right: -400px;
-    opacity: 0.4;
-  }
-  .hero-note {
-    font-size: 7px;
-    margin-top: 75px;
-    gap: 20px;
-  }
   .story-section {
     padding-top: 35px;
     padding-bottom: 70px;
@@ -1131,18 +978,6 @@ h2 {
   }
   .body-copy {
     font-size: 13px;
-  }
-  .memory-composition {
-    width: 100%;
-    max-width: 350px;
-    margin: auto;
-    height: 380px;
-  }
-  .memory-note {
-    width: 220px;
-  }
-  .note-front {
-    right: 8px;
   }
   .promise-section {
     padding-bottom: 60px;
@@ -1294,7 +1129,7 @@ h2 {
   }
 }
 
-/* The story is threaded by a continuous ray rather than an edge progress rail. */
+/* Scroll-linked branches run behind the journey. */
 .story-journey {
   isolation: isolate;
 }
@@ -1314,21 +1149,6 @@ h2 {
   fill: none;
   stroke: #ffffff0b;
   stroke-width: 1;
-}
-.thread-core {
-  fill: none;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.85;
-}
-.thread-bloom {
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-  opacity: 0.45;
-}
-.hero-orbit {
-  opacity: 0.45;
 }
 .flow-panel {
   position: relative;
@@ -1354,11 +1174,6 @@ h2 {
   border-radius: inherit;
   background: radial-gradient(ellipse at 20% 0%, #fff2d938, transparent 65%);
   box-shadow: inset 0 1px 0 #fff7;
-}
-.memory-composition > .thought-illumination {
-  inset: -50px;
-  background: radial-gradient(ellipse, #fff4d81a, transparent 65%);
-  box-shadow: none;
 }
 .thread-finale {
   font-family: Georgia, serif;
@@ -1450,14 +1265,6 @@ h2 {
   .record-arrival {
     width: 85px;
     height: 85px;
-  }
-  .thread-core {
-    stroke-width: 1.2;
-    opacity: 0.65;
-  }
-  .thread-bloom {
-    stroke-width: 6;
-    opacity: 0.3;
   }
   .promise-grid {
     gap: 18px;
@@ -1580,4 +1387,18 @@ h2 {
 .dialogue-details time {
   color: #f0a9a2;
   font-variant-numeric: tabular-nums;
+}
+
+.mic-level {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 12px;
+  color: #c3c2bc;
+  font-size: 12px;
+}
+.mic-level meter {
+  width: 80px;
+  flex-shrink: 0;
+  filter: grayscale(1);
 }

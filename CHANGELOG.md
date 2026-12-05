@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Photo journey and dialogue recovery — 2026-12-05
+
+- Connect four illustrative instant photos to the red Record button with scroll-linked branches. Carry the selected question into the recorder.
+- Show a microphone level meter using the existing preview stream.
+- Reprocess empty transcripts and normalize quiet audio locally. Explain why a story cannot be searched and offer retry.
+
 ### Local dialogue search — 2026-12-05
 
 - Index saved demo videos on device and search spoken words alongside titles.

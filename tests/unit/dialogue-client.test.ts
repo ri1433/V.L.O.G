@@ -70,3 +70,29 @@ it("marks unsupported media as a decode failure", async () => {
     provider.transcribe(new Blob(["bad"]), () => undefined),
   ).rejects.toThrow("decode");
 });
+
+it("boosts very quiet speech before recognition and recovers segment-only text", async () => {
+  const audio = new Float32Array([0.00025, -0.0005]);
+  vi.mocked(decodeSpeech).mockResolvedValue(audio);
+  const pending = provider.transcribe(new Blob(), () => {});
+  await Promise.resolve();
+  expect(audio[1]).toBeCloseTo(-0.25);
+  FakeWorker.current.emit({
+    type: "result",
+    output: { text: "", chunks: [{ text: "Quiet", timestamp: [0, 2] }] },
+  });
+  expect((await pending).text).toBe("Quiet");
+});
+it("distinguishes silence from empty model output and never reports either as ready", async () => {
+  vi.mocked(decodeSpeech).mockResolvedValueOnce(new Float32Array(200));
+  await expect(provider.transcribe(new Blob(), () => {})).rejects.toThrow(
+    "silent",
+  );
+  const pending = provider.transcribe(new Blob(), () => {});
+  await Promise.resolve();
+  FakeWorker.current.emit({
+    type: "result",
+    output: { text: "  ", chunks: [] },
+  });
+  await expect(pending).rejects.toThrow("unrecognized");
+});

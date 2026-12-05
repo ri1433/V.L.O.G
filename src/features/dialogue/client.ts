@@ -26,8 +26,15 @@ export class LocalTranscriptionProvider implements TranscriptionProvider {
       throw new Error("decode");
     }
     if (this.disposed) throw new Error("Recognition canceled.");
-    if (!audio.some((sample) => Math.abs(sample) > 0.001))
-      return { text: "", chunks: [] };
+    // Normalize only the decoded working copy. Preserve the source media and timing.
+    let peak = 0;
+    for (const sample of audio) peak = Math.max(peak, Math.abs(sample));
+    if (!Number.isFinite(peak)) throw new Error("decode");
+    if (peak <= 0.000001) throw new Error("silent");
+    if (peak < 0.25) {
+      const gain = Math.min(2048, 0.25 / peak);
+      for (let i = 0; i < audio.length; i++) audio[i] *= gain;
+    }
     this.worker ??= new Worker(
       new URL("./transcription.worker.ts", import.meta.url),
       { type: "module" },
@@ -67,7 +74,15 @@ export class LocalTranscriptionProvider implements TranscriptionProvider {
           if (message.type === "progress") progress(message);
           else if (message.type === "result") {
             finish();
-            resolve(message.output);
+            const chunks = message.output.chunks.filter((c) => c.text.trim());
+            const text =
+              message.output.text.trim() ||
+              chunks
+                .map((c) => c.text)
+                .join(" ")
+                .trim();
+            if (text) resolve({ text, chunks });
+            else reject(new Error("unrecognized"));
           } else {
             fail();
           }

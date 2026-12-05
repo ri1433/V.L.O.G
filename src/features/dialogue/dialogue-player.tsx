@@ -87,7 +87,7 @@ export function DialoguePlayer({
               ))}
             </ol>
           ) : (
-            <p>No spoken words were found.</p>
+            <p>{transcript.text}</p>
           )}
         </details>
       )}

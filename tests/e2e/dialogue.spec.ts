@@ -95,6 +95,28 @@ test("indexes an existing v2 recording, retries, seeks after reload, and deletes
   await page.getByLabel("Search stories").fill("blue bakery");
   await expect(page.getByText(/Dialogue match · 0:04/)).toBeVisible();
   expect(await attempts()).toBe("3");
+  // A former library could permanently cache empty text as a success.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const r = indexedDB.open("vlog-local-recordings-v1");
+      r.onsuccess = () => resolve(r.result);
+    });
+    const tx = db.transaction("transcripts", "readwrite");
+    const cursor = tx.objectStore("transcripts").openCursor();
+    cursor.onsuccess = () =>
+      cursor.result!.update({
+        ...cursor.result!.value,
+        version: "whisper-tiny-q8-v1",
+        text: "",
+        segments: [],
+      });
+    await new Promise<void>((resolve) => (tx.oncomplete = () => resolve()));
+    db.close();
+  });
+  await page.reload();
+  await page.getByLabel("Search stories").fill("blue bakery");
+  await expect(page.getByText(/Dialogue match · 0:04/)).toBeVisible();
+  expect(await attempts()).toBe("4");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

@@ -1,5 +1,19 @@
 # Current state
 
+## Photo journey and dialogue recovery — 2026-12-05
+
+The home and promise pages share an interactive album with generated family
+snapshots. Selecting a photo chooses a question. The final Record link carries
+only the prompt number in a URL fragment. Camera access begins on the recorder
+page. Its level meter observes the existing stream without speaker playback.
+
+Empty transcript recovery uses the same v3 database and preserves all media.
+See [ADR 0007](adr/0007-local-dialogue-search.md). Lint, type checking, build,
+179 unit/database tests and 42 Chromium browser checks passed. Local tests
+with real Whisper used simulated devices and a separate quiet WebM with a
+previously empty transcript. Both returned a spoken phrase missing from the
+title and sought to its segment. Private recordings were outside these checks.
+
 ## Dialogue search — 2026-12-05
 
 The demo library automatically transcribes existing and new recordings locally.

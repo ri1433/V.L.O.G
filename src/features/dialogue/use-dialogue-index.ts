@@ -99,8 +99,11 @@ export function useDialogueIndex(videos: LocalVideo[], ownerId: string) {
                   updatedAt: Date.now(),
                   status: "failed",
                   error:
-                    error instanceof Error && error.message === "decode"
-                      ? "decode"
+                    error instanceof Error &&
+                    (error.message === "silent" ||
+                      error.message === "unrecognized" ||
+                      error.message === "decode")
+                      ? error.message
                       : "recognition",
                 };
               }

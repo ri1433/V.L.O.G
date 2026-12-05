@@ -6,12 +6,9 @@ import { Icon } from "@/components/icon";
 import { DEMO_OWNER_ID } from "./demo";
 import { initialRecordingState, Recorder } from "./recorder";
 
-const prompts = [
-  "What is a small moment you would like to remember?",
-  "What did home feel like when you were growing up?",
-  "What’s one lesson you learned the long way?",
-  "Who makes an ordinary day feel special?",
-];
+import { prompts } from "./prompts";
+import { MicLevel } from "./mic-level";
+
 function time(seconds: number) {
   return `${Math.floor(seconds / 60)
     .toString()
@@ -46,7 +43,17 @@ export function RecordingScreen({
     const instance = new Recorder(ownerId, setState);
     recorder.current = instance;
     void instance.initialize().then(() => {
-      if (autoCamera) return instance.enableCamera();
+      if (autoCamera) {
+        const index = Number(window.location.hash.slice(1));
+        if (
+          attempt === 0 &&
+          Number.isInteger(index) &&
+          index >= 0 &&
+          index < prompts.length
+        )
+          setPrompt(index);
+        return instance.enableCamera();
+      }
     });
     const visibility = () => {
       if (document.visibilityState === "hidden") instance.interrupt();
@@ -167,6 +174,7 @@ export function RecordingScreen({
               {time(state.seconds)} / 10:00
             </span>
           </div>
+          {state.stream && <MicLevel stream={state.stream} />}
           <div className="viewfinder">
             <video
               ref={preview}

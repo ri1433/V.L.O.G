@@ -3,7 +3,7 @@ import { z } from "zod";
 export const TRANSCRIPTION_MODEL = "onnx-community/whisper-tiny";
 export const TRANSCRIPTION_REVISION =
   "ff4177021cc41f7db950912b73ea4fdf7d01d8e7";
-export const TRANSCRIPTION_VERSION = "whisper-tiny-q8-v1";
+export const TRANSCRIPTION_VERSION = "whisper-tiny-q8-v2";
 export const SAMPLE_RATE = 16000;
 export const segmentSchema = z
   .object({
@@ -15,21 +15,29 @@ export const segmentSchema = z
 const base = z.object({
   videoId: z.uuid(),
   ownerId: z.uuid(),
-  version: z.literal(TRANSCRIPTION_VERSION),
+  version: z.enum([TRANSCRIPTION_VERSION, "whisper-tiny-q8-v1"]),
   updatedAt: z.number().finite().nonnegative(),
 });
-export const transcriptSchema = base.extend({
-  status: z.literal("ready"),
-  model: z.literal(TRANSCRIPTION_MODEL),
-  revision: z.literal(TRANSCRIPTION_REVISION),
-  text: z.string().max(100000),
-  segments: z.array(segmentSchema).max(3000),
-});
+export const transcriptSchema = base
+  .extend({
+    status: z.literal("ready"),
+    model: z.literal(TRANSCRIPTION_MODEL),
+    revision: z.literal(TRANSCRIPTION_REVISION),
+    text: z.string().max(100000),
+    segments: z.array(segmentSchema).max(3000),
+  })
+  .refine((r) => r.text.trim() || r.segments.some((s) => s.text.trim()));
 export const transcriptRecordSchema = z.union([
   transcriptSchema,
   base.extend({
     status: z.literal("failed"),
-    error: z.enum(["decode", "recognition", "storage"]),
+    error: z.enum([
+      "decode",
+      "recognition",
+      "storage",
+      "silent",
+      "unrecognized",
+    ]),
   }),
 ]);
 export type Transcript = z.infer<typeof transcriptSchema>;

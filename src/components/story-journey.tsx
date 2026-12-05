@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -11,9 +11,44 @@ import { Icon } from "./icon";
 import { LightThread } from "./light-thread";
 import { FlowPanel } from "./flow-panel";
 
+import { prompts } from "@/features/recording/prompts";
+import "./album.css";
+
+const memories = [
+  {
+    name: "Sunday mornings",
+    alt: "A grandmother and child laughing as they roll dough",
+    prompt: 1,
+  },
+  {
+    name: "Up we go!",
+    alt: "A father lifting his child above the waves",
+    prompt: 0,
+  },
+  {
+    name: "The long way home",
+    alt: "Two friends laughing in an open car",
+    prompt: 4,
+  },
+  { name: "Our song", alt: "A couple dancing cheek to cheek", prompt: 5 },
+];
+function Print({ index }: { index: number }) {
+  return (
+    <span className="album-print">
+      <span
+        className={"snapshot snapshot-" + index}
+        role="img"
+        aria-label={memories[index].alt}
+      />
+      <span className="ink-caption">{memories[index].name}</span>
+    </span>
+  );
+}
+
 export function StoryJourney({ promise = false }: { promise?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [active, setActive] = useState(1);
   const arrival = useMotionValue(0);
   const revealScale = useTransform(arrival, [0, 1], [0.88, 1]);
   const haloScale = useTransform(arrival, [0, 1], [0.7, 1.2]);
@@ -21,17 +56,20 @@ export function StoryJourney({ promise = false }: { promise?: boolean }) {
     <div ref={root} className="story-journey">
       <LightThread root={root} arrival={arrival} reduced={Boolean(reduce)} />
       <section className="hero chapter">
-        <div className="hero-orbit" aria-hidden="true">
-          <div className="orbit-ring ring-one" />
-          <div className="orbit-ring ring-two" />
-          <div className="orbit-ring ring-three" />
-          <div className="orbit-core" />
-          <span className="orbit-caption">EVERY LIFE LEAVES A LIGHT.</span>
-        </div>
+        {memories.map((photo, i) => (
+          <a
+            key={photo.name}
+            href="#the-story"
+            className={"print-anchor print-anchor-" + i}
+            onClick={() => setActive(i)}
+            aria-label={"Explore " + photo.name}
+          >
+            <Print index={i} />
+          </a>
+        ))}
         <div className="hero-content">
           <p className="eyebrow">
-            <span className="tiny-light" /> A LITTLE OF YOU. FOR ALL THE YEARS
-            AHEAD.
+            <span aria-hidden="true">✦</span> A VIDEO JOURNAL FOR YOUR LIFE
           </p>
           <h1>
             {promise ? (
@@ -49,77 +87,63 @@ export function StoryJourney({ promise = false }: { promise?: boolean }) {
             )}
           </h1>
           <p className="hero-description">
-            The laugh before the story. The details only you remember.
-            <br className="desktop-break" /> Keep your voice, your memories,
-            your little pieces of life.
+            A photograph keeps a face. Tell the story behind it
+            <br className="desktop-break" /> in your own voice, for the days you
+            want to hear it again.
           </p>
-          <a href="#the-story" className="text-action">
-            Follow the thread <span className="down-arrow">↓</span>
+          <a href="#the-story" className="album-invite">
+            Follow a memory <span aria-hidden="true">↓</span>
           </a>
-          <div className="hero-note">
-            <span>01 — A PLACE TO BEGIN</span>
-            <span>SCROLL TO EXPLORE</span>
-          </div>
         </div>
       </section>
       <section id="the-story" className="chapter story-section">
         <div className="section-index">
-          <span>01 / THE LITTLE THINGS</span>
+          <span>01 / A MEMORY COMES TO MIND</span>
           <span className="line" />
         </div>
         <div className="story-split">
-          <div>
-            <p className="eyebrow">ORDINARY DAYS. EXTRAORDINARY MEMORIES.</p>
-            <h2>
-              You don’t need
-              <br />a perfect story.
-              <br />
-              <em>Just your own.</em>
-            </h2>
-            <p className="body-copy">
-              A childhood kitchen. Advice you still carry. A story you’ve told a
-              hundred times. Someday, the everyday things may mean everything.
-            </p>
-          </div>
-          <FlowPanel className="memory-composition" direction={-1}>
+          <FlowPanel className="album-stack">
             <motion.div
-              className="memory-note note-back"
-              whileInView={reduce ? {} : { rotate: -9, y: -12 }}
-              viewport={{ once: true }}
+              key={active}
+              initial={reduce ? false : { rotate: 3, opacity: 0.45 }}
+              animate={{ rotate: 0, opacity: 1 }}
             >
-              <span>THINGS WORTH REMEMBERING</span>
-              <p>
-                “What did home
-                <br />
-                sound like?”
-              </p>
-              <div className="waveform" aria-hidden="true">
-                {Array.from({ length: 28 }, (_, i) => (
-                  <i
-                    key={i}
-                    style={{ height: `${12 + ((i * 17 + 9) % 46)}px` }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-            <motion.div
-              className="memory-note note-front"
-              whileInView={reduce ? {} : { rotate: 6, y: 10 }}
-              viewport={{ once: true }}
-            >
-              <span>A QUESTION TO START WITH</span>
-              <p>
-                “What’s one thing
-                <br />
-                you hope we
-                <br />
-                <em>never forget?</em>”
-              </p>
-              <span className="note-bottom">
-                <Icon name="sound" /> YOUR VOICE TELLS IT BEST.
-              </span>
+              <Print index={active} />
             </motion.div>
           </FlowPanel>
+          <div className="album-question">
+            <p className="eyebrow">A QUESTION TO TAKE WITH YOU</p>
+            <h2 aria-live="polite">
+              <em>“{prompts[memories[active].prompt]}”</em>
+            </h2>
+            <p className="body-copy">
+              Choose a photograph that stirs a memory. Its question will be
+              waiting when you record.
+            </p>
+            <div
+              className="album-picker"
+              role="group"
+              aria-label="Choose a memory"
+            >
+              {memories.map((photo, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={photo.name}
+                  aria-pressed={i === active}
+                  onClick={() => setActive(i)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={"snapshot snapshot-" + i}
+                  />
+                </button>
+              ))}
+            </div>
+            <a className="text-action" href="#begin">
+              Tell this story <span aria-hidden="true">↓</span>
+            </a>
+          </div>
         </div>
       </section>
       <section id="promise" className="chapter promise-section">
@@ -151,7 +175,7 @@ export function StoryJourney({ promise = false }: { promise?: boolean }) {
               icon: "sound" as const,
               n: "02",
               title: "Your real voice.",
-              copy: "The pauses, the laughter, the way you tell it. Your original recording is always the heart of your story.",
+              copy: "Remember a phrase? Search the words you spoke and hear them in your own voice. Your browser transcribes your videos here.",
             },
             {
               icon: "spark" as const,
@@ -186,9 +210,7 @@ export function StoryJourney({ promise = false }: { promise?: boolean }) {
         <p className="body-copy">
           Take a breath. Be yourself. Start with whatever comes to mind.
         </p>
-        <p className="thread-finale">
-          A thought. A feeling. A story that stays.
-        </p>
+        <p className="thread-finale">“{prompts[memories[active].prompt]}”</p>
         <motion.div
           className="record-arrival"
           style={{ scale: reduce ? 1 : revealScale }}
@@ -207,7 +229,11 @@ export function StoryJourney({ promise = false }: { promise?: boolean }) {
             style={{ opacity: reduce ? 0.5 : arrival }}
           />
           <Link
-            href="/record?camera=1"
+            href={
+              memories[active].prompt
+                ? "/record?camera=1#" + memories[active].prompt
+                : "/record?camera=1"
+            }
             className="record-orb"
             aria-label="Record a story"
           >

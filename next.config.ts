@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   // Callback query strings contain single-use auth codes; never log them.
   logging: { incomingRequests: false, serverFunctions: false, browserToTerminal: false },
