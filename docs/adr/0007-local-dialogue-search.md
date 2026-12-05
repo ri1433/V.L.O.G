@@ -43,3 +43,10 @@ domain have separate libraries. Clearing site storage can erase both media and
 text. A video download contains only the original media. No cloud backup is
 provided. Older app builds that request schema v2 cannot open an upgraded
 database. Keep schema v3 support when rolling back the UI.
+
+## Deployment check
+
+Use the Next.js preset and run `npm run build` so the prebuild script
+installs the same-origin speech runtime. Test on the usual production domain
+with a disposable recording. Search a phrase absent from its title and check
+the playback time after reloading. A preview URL has its own browser storage.
